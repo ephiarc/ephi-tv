@@ -1,0 +1,8 @@
+Fonts in this folder
+EPhi TV Serif and EPhi TV Sans are modified copies of PT Serif and PT Sans (Copyright (c) 2010-2011 ParaType Inc.,
+licensed under the SIL Open Font License, Version 1.1, https://openfontlicense.org), subset to Latin and Cyrillic.
+Two glyphs (U+25CB and U+02BB) were copied from DejaVu Serif / DejaVu Sans (Bitstream Vera Fonts Copyright (c) 2003
+Bitstream, Inc.; DejaVu changes are in the public domain). The fonts are renamed because they are modified.
+
+Orbitron (Matt McInerney and contributors, Google Fonts), SIL Open Font License 1.1. Static 600 and 800 instances
+made from the variable font for the welcome line (EPhiTVOrbitron-SemiBold.ttf, EPhiTVOrbitron-ExtraBold.ttf).
