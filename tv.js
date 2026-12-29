@@ -114,10 +114,10 @@ var sideBody = lab(side, "", 1240, 652, 560, 46, "Serif-Regular", 34, GOLD, "rig
 var sideDate = lab(side, "", 1240, 702, 560, 46, "Serif-Regular", 34, GOLD, "right");
 
 /* bottom: copyright, Webb credit, hint, buttons */
-var copy = lab(chrome, "\u00a9 2026 EPhi Arc LLC. All rights reserved.", 1224, 974, 600, 26, "Sans-Regular", 18, SOFT, "right");
-var credit = lab(chrome, "", 96, 940, 1110, 84, "Sans-Regular", 19, SOFT, "left"); credit.className = "lb wrap";
+var copy = lab(chrome, "\u00a9 2026 EPhi Arc LLC. All rights reserved.", 1224, 972, 600, 32, "Sans-Regular", 23, SOFT, "right");
+var credit = lab(chrome, "", 96, 936, 1110, 90, "Sans-Regular", 23, SOFT, "left"); credit.className = "lb wrap";
 var ctl = el(chrome, "layer");
-lab(ctl, "Arrows to move \u00b7 OK to choose \u00b7 Back to close", 1224, 938, 600, 30, "Sans-Regular", 22, INK, "right");
+lab(ctl, "Arrows to move \u00b7 OK to choose \u00b7 Back to close", 1224, 934, 600, 34, "Sans-Regular", 24, INK, "right");
 var meas = D.createElement("canvas").getContext("2d");
 function textWidth(t, kind, size) { meas.font = size + "px 'EPhiTV" + kind + "'"; var w = meas.measureText(t).width; return Math.round(w > 0 ? w : t.length * size * 0.55); }
 function mkButton(parent, id, text, x, y, w) {
@@ -221,7 +221,7 @@ function drawCenter(r) {
         var nm = symName(it.sym); rowNames.push(nm);
         if (names && ri > 0 && ni <= 15) {
           var nl = cNames[ni++], fs = nameSize - 2;
-          if (ri === 2) fs = nameSize - 12; if (big) fs = nameSize - 18; if (big && ri === 2) fs = nameSize - 22;
+          if (ri === 2) fs = nameSize - 4; if (big) fs = nameSize - 18; if (big && ri === 2) fs = nameSize - 20;   /* Dec 29, 2026 QC: year-row names at least 24 px at 1080p */
           font(nl, "Serif-Bold", fs); nl.textContent = nm.toUpperCase();
           var cw = Math.floor(s2 * 1.6); pos(nl, Math.floor(x + w / 2 - cw / 2), Math.floor(y + s2), cw, nameH); vis(nl, true);
         }
@@ -309,7 +309,10 @@ function draw() {
   if (S.panel === "time") updateTimePanelNow();
   if (S.center !== 0) { drawCenter(r); vis(clockPlain, false); }
   else {
-    var cp = S.plain && S.timeOnly; vis(clockPlain, cp);
+    var cp = S.plain; vis(clockPlain, cp);   /* Dec 29, 2026 QC: 123 shows the plain time in Clock mode too, not only in Time only */
+    /* In Clock mode the bottom of the dial is behind the buttons, so the plain time goes under the right-hand code line. */
+    if (S.timeOnly) { pos(clockPlain, 560, 930, 800, 56); clockPlain.style.fontSize = "38px"; clockPlain.style.justifyContent = "center"; }
+    else { pos(clockPlain, 1400, 800, 400, 46); clockPlain.style.fontSize = "30px"; clockPlain.style.justifyContent = "flex-end"; }
     if (cp) { var p2 = plainLines(r); clockPlain.textContent = p2[0] + "   \u00b7   " + p2[1] + ", " + p2[2]; }
   }
   applySideAbc();
@@ -345,14 +348,15 @@ function para(parent, text, x, y, w) {
   return y + e.offsetHeight + 16;
 }
 function buttonRow(parent, defs, x, y) {
-  defs.forEach(function (d) { var w = textWidth(d.text, "Sans-Regular", 28) + 48; pButtons.push(mkButton(parent, d.id, d.text, x, y, w)); x += w + 14; });
+  var many = defs.length > 6, pad = many ? 28 : 48, gap = many ? 10 : 14;   /* Dec 29, 2026 QC: 8 step buttons must fit inside the panel */
+  defs.forEach(function (d) { var w = textWidth(d.text, "Sans-Regular", 28) + pad; pButtons.push(mkButton(parent, d.id, d.text, x, y, w)); x += w + gap; });
   return y + 74;
 }
 function openPanel(which) {
-  S.panel = which; panelLayer.innerHTML = ""; pButtons = []; S.pFocus = 0; pNow = pOff = null;
-  var x0 = 360, y0 = (which === "about" ? 40 : 190), w = 1200, y = y0 + 34, lx = x0 + 48, lw = w - 96;   /* About starts higher so the notice fits on screen */
+  S.panel = which; panelLayer.innerHTML = ""; vis(panelLayer, true);   /* show before laying out, so para() can measure text heights */ pButtons = []; S.pFocus = 0; pNow = pOff = null;
+  var x0 = 360, y0 = (which === "about" ? 54 : 190), w = 1200, y = y0 + 34, lx = x0 + 48, lw = w - 96;   /* About starts higher so the notice fits on screen */
   vis(chrome, false); vis(welcome, false); stage.style.opacity = 0.1;
-  pbox = el(panelLayer, "layer");
+  pbox = el(panelLayer, "layer"); pbox.style.isolation = "isolate";   /* keeps the panel background behind its text */
   if (which === "time") {
     lab(pbox, "Set time", lx, y, lw, 56, "Serif-Bold", 44, GOLD, "left"); y += 70;
     y = para(pbox, "Your TV's clock can drift with no internet. Press the buttons until the line below matches the EPhi Clock on your phone. It is saved on this TV.", lx, y, lw);
@@ -365,7 +369,7 @@ function openPanel(which) {
   } else if (which === "more") {
     lab(pbox, "More", lx, y, lw, 56, "Serif-Bold", 44, GOLD, "left"); y += 70;
     lab(pbox, "Start screen", lx, y, lw, 44, "Serif-Bold", 34, INK, "left"); y += 52;
-    y = para(pbox, "EPhi Clock always opens on the celestial clock, the standard clock on every EPhi Clock app. Choose Hide buttons, or press Play/Pause, to hide the buttons; any key shows them again.", lx, y, lw);
+    y = para(pbox, "EPhi Clock always opens on the celestial clock, the standard clock on every EPhi Clock app. Choose Hide buttons to hide the buttons; any key shows them again. Press Play/Pause to pause or resume the music.", lx, y, lw);
     lab(pbox, "Language", lx, y, lw, 44, "Serif-Bold", 34, INK, "left"); y += 52;
     y = para(pbox, (S.ukr ? "Ukrainian letters are on." : "Latin letters are on.") + " The code letters on the clock, the date and the year.", lx, y, lw);
     y = buttonRow(pbox, [{ id: "ukr", text: S.ukr ? "Latin letters" : "\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0456 \u043b\u0456\u0442\u0435\u0440\u0438" }, { id: "back", text: "Back" }], lx, y);
@@ -378,7 +382,7 @@ function openPanel(which) {
     y = para(pbox, "Fonts: PT Serif, PT Sans and Orbitron (SIL Open Font License). \u00a9 2026 EPhi Arc LLC. EPhi Clock for " + PLATNAME + ".", lx, y, lw);
     /* Artistic & Entertainment Notice: shown only in the TV Info/About panel, never on the main clock face. */
     y = para(pbox, "Artistic & Entertainment Notice: All music, chimes, celestial tones, and planet or celestial illustrations and icons in EPhi Clock are original artistic creations and stylized interpretations inspired by the solar system, provided for entertainment and educational enjoyment only. They are not literal photographs, scientific scale models, or literal recordings of sounds from space, and EPhi Arc is not affiliated with or endorsed by any space agency.", lx, y, lw);
-    (function(){ var ps = pbox.querySelectorAll(".para"); var n = ps[ps.length - 1]; var before = n.offsetHeight; n.style.fontSize = "22px"; n.style.lineHeight = "29px"; y -= (before - n.offsetHeight); })();
+    (function(){ var ps = pbox.querySelectorAll(".para"); var n = ps[ps.length - 1]; var before = n.offsetHeight; n.style.fontSize = "24px"; n.style.lineHeight = "32px"; y -= (before - n.offsetHeight); })();
     /* Dec 29, 2026 (owner request): all image credits go at the very end of About. Credit text unchanged. */
     lab(pbox, "Image credits", lx, y, lw, 40, "Serif-Bold", 30, GOLD, "left"); y += 46;
     y = para(pbox, "Space pictures: James Webb Space Telescope pictures from esawebb.org (CC BY). Credits: ESA/Webb, NASA & CSA, and NASA, ESA, CSA, and STScI, with each picture's team named on screen.", lx, y, lw);
@@ -388,9 +392,9 @@ function openPanel(which) {
   var h = y - y0 + 24, box = el(pbox, "outline"); pos(box, x0, y0, w, h);
   if (which === "about" && y0 + h > 1026) {
     /* Keep the whole About panel, including its title and the notice, on screen: scale it down just enough instead of pushing the top off. */
-    var fit = (1026 - 16) / h;
+    var fit = (1026 - 54) / h;
     pbox.style.transformOrigin = x0 + "px " + y0 + "px";
-    pbox.style.transform = "translateY(" + (16 - y0) + "px) scale(" + fit.toFixed(4) + ")";
+    pbox.style.transform = "translateY(" + (54 - y0) + "px) scale(" + fit.toFixed(4) + ")";
   } else if (y0 + h > 1026) pbox.style.transform = "translateY(" + (1026 - (y0 + h)) + "px)";
   vis(panelLayer, true); refreshButtons(); refreshPanelButtons(); wake();
 }

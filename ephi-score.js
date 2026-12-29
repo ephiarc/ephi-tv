@@ -26,12 +26,19 @@ function yearCode(e){
 }
 function symbols(t){return (t.replace(/,/g,"").match(/NN|./g)||[]).filter(has);}
 function dedup(a){var o=[];a.forEach(function(s){if(has(s)&&o.indexOf(s)<0)o.push(s);});return o;}
+/* Dec 29, 2026 QC: the clock always shows Los Angeles time, so the music reads the same LA hour/minute/date
+   (G.EphiCore.laParts) whatever time zone the TV is set to. Falls back to the TV's local time if the core is absent. */
+function parts(ms){
+ var C=G.EphiCore;
+ if(C&&C.laParts){var t=C.laParts(Math.floor(ms/1000));return {year:t.year,month:t.month-1,date:t.day,hours:t.hour,minutes:t.minute,seconds:t.second+(ms-Math.floor(ms/1000)*1000)/1000};}
+ var d=new Date(ms);return {year:d.getFullYear(),month:d.getMonth(),date:d.getDate(),hours:d.getHours(),minutes:d.getMinutes(),seconds:d.getSeconds()+d.getMilliseconds()/1000};
+}
 function resolve(ms){
- var d=new Date(ms), h=d.getHours(),m=d.getMinutes();
+ var d=parts(ms), h=d.hours,m=d.minutes;
  var hs=H[(h-6+24)%24], mins=[];
  if(m>=1)mins=[H[Math.floor((m-1)/15)],DEG[(m-1)%15]];
- var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(h<6?1:0),12);
- var info=dayInfo(day.getFullYear(),day.getMonth()+1,day.getDate());
+ var day=new Date(Date.UTC(d.year,d.month,d.date-(h<6?1:0),12));
+ var info=dayInfo(day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate());
  var slots={
   minute:dedup(mins),
   hour:dedup([hs]),
@@ -55,14 +62,14 @@ function resolve(ms){
  var minutes=slots.minute.map(function(s){return {sym:s,role:"minute",volume:LEVELS.minute*scale};});
  return {slots:slots,anchors:anchors,minutes:minutes,scale:scale};
 }
-function hourSeconds(ms){var d=new Date(ms);return d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;}
+function hourSeconds(ms){var d=parts(ms);return d.minutes*60+d.seconds;}
 function position(ms,rate,length){return (hourSeconds(ms)*rate)%length;}
 function cycle(ms,rate){
- var d=new Date(ms);
- var sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;
+ var d=parts(ms);
+ var sec=d.hours*3600+d.minutes*60+d.seconds;
  var len=rate<.75?240:120, play=rate<.75?180:90;
  var idx=Math.floor(sec/len), p=sec-idx*len;
- return {index:d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+Math.floor(ms/1000-sec)+"-"+(d.getTimezoneOffset())+"-"+idx,
+ return {index:d.year+"-"+d.month+"-"+d.date+"-"+Math.floor(ms/1000-sec)+"-"+idx,
    breather:p>=play, remainingInPlay:p<play?play-p:(len-p)+play, pos:p};
 }
 function minuteKey(ms){return Math.floor(ms/60000);}

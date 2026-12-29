@@ -19,9 +19,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .lb{position:absolute;display:flex;align-items:center;white-space:nowrap;line-height:1.1;
   text-shadow:-2px -2px 0 rgba(0,0,0,.45),2px -2px 0 rgba(0,0,0,.45),-2px 2px 0 rgba(0,0,0,.45),2px 2px 0 rgba(0,0,0,.55),0 3px 0 rgba(0,0,0,.6)}
 .lb.wrap{white-space:normal;align-items:flex-start;display:block}
-.btn{position:absolute;box-sizing:border-box;border:2px solid rgba(228,195,106,.7)}
+.btn{position:absolute;box-sizing:border-box;border:2px solid rgba(228,195,106,.7);background:rgba(11,14,24,.78)}
 .btn.focus{border-color:#E4C36A;box-shadow:0 0 0 4px #E4C36A}
-.outline{position:absolute;box-sizing:border-box;border:2px solid rgba(228,195,106,.85);pointer-events:none}
+.outline{position:absolute;box-sizing:border-box;border:2px solid rgba(228,195,106,.85);pointer-events:none;background:rgba(11,14,24,.90);border-radius:20px;z-index:-1}
 .media{background:#05060C}
 .slot{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:opacity 1.2s ease-in-out;transform-origin:960px 540px}
 .slot.pan{animation:ephiPan 13.2s linear forwards}
